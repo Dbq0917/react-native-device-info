@@ -39,21 +39,45 @@ export function useOnEvent<T>(
   initialValueAsyncGetter: () => Promise<T>,
   defaultValue: T
 ): AsyncHookResult<T> {
-  const { loading, result: initialResult } = useOnMount(initialValueAsyncGetter, defaultValue);
-  const [result, setResult] = useState<T>(defaultValue);
+  const [response, setResponse] = useState<AsyncHookResult<T>>({
+    loading: true,
+    result: defaultValue,
+  });
 
-  // sets the result to what the intial value is on mount
   useEffect(() => {
-    setResult(initialResult);
-  }, [initialResult]);
+    let active = true;
+    let eventSequence = 0;
 
-  // - set up the event listener to set the result
-  // - set up the clean up function to remove subscription on unmount
-  useEffect(() => {
-    const subscription = deviceInfoEmitter.addListener(eventName, setResult);
-    return () => subscription.remove();
-  }, [eventName]);
+    // Subscribe first so events that arrive while the initial query is in flight are not lost.
+    const subscription = deviceInfoEmitter.addListener(eventName, (eventResult: T) => {
+      if (!active) {
+        return;
+      }
 
-  // loading will only be true while getting the inital value. After that, it will always be false, but a new result may occur
-  return useMemo(() => ({ loading, result }), [loading, result]);
+      eventSequence += 1;
+      setResponse({ loading: false, result: eventResult });
+    });
+
+    const querySequence = eventSequence;
+    const getAsync = async () => {
+      const result = await initialValueAsyncGetter();
+
+      // Ignore a stale query result if an event has already superseded it.
+      if (!active || querySequence !== eventSequence) {
+        return;
+      }
+
+      setResponse({ loading: false, result });
+    };
+
+    getAsync();
+
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, [eventName, initialValueAsyncGetter]);
+
+  // loading will only be true while getting the initial value. After that, it will always be false, but a new result may occur
+  return useMemo(() => response, [response]);
 }

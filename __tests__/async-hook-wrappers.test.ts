@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react-hooks';
 import { useOnMount, useOnEvent, deviceInfoEmitter } from '../src/internal/asyncHookWrappers';
 
 describe('async-hook-wrappers', () => {
@@ -56,6 +56,32 @@ describe('async-hook-wrappers', () => {
 
       expect(asyncGetter).toHaveBeenCalled();
       expect(result.current).toEqual({ loading: false, result: true });
+    });
+
+    it('should keep an event value that arrives before the initial query resolves', async () => {
+      let resolveInitialQuery: (value: boolean) => void = () => {};
+      const delayedGetter = jest.fn(
+        () =>
+          new Promise<boolean>((resolve) => {
+            resolveInitialQuery = resolve;
+          })
+      );
+
+      const { result } = renderHook(() => useOnEvent(eventName, delayedGetter, true));
+
+      expect(result.current).toEqual({ loading: true, result: true });
+
+      await act(async () => {
+        deviceInfoEmitter.emit(eventName, false);
+      });
+
+      expect(result.current).toEqual({ loading: false, result: false });
+
+      await act(async () => {
+        resolveInitialQuery(true);
+      });
+
+      expect(result.current).toEqual({ loading: false, result: false });
     });
 
     // TODO: add tests for NativeEventEmitter :/
