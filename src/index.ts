@@ -2631,7 +2631,7 @@ export function useIsBluetoothHeadphonesConnected(): AsyncHookResult<boolean> {
  * ```
  */
 export function useFirstInstallTime(): AsyncHookResult<number> {
-  return useOnMount(getFirstInstallTime, -1);
+  return useOnMount(getFirstInstallTime, -1, 'firstInstallTime');
 }
 
 /**
@@ -2648,7 +2648,7 @@ export function useFirstInstallTime(): AsyncHookResult<number> {
  * ```
  */
 export function useDeviceName(): AsyncHookResult<string> {
-  return useOnMount(getDeviceName, 'unknown');
+  return useOnMount(getDeviceName, 'unknown', 'deviceName');
 }
 
 /**
@@ -2666,7 +2666,7 @@ export function useDeviceName(): AsyncHookResult<string> {
  */
 export function useHasSystemFeature(feature: string): AsyncHookResult<boolean> {
   const asyncGetter = useCallback(() => hasSystemFeature(feature), [feature]);
-  return useOnMount(asyncGetter, false);
+  return useOnMount(asyncGetter, false, `hasSystemFeature:${feature}`);
 }
 
 /**
@@ -2683,7 +2683,7 @@ export function useHasSystemFeature(feature: string): AsyncHookResult<boolean> {
  * ```
  */
 export function useIsEmulator(): AsyncHookResult<boolean> {
-  return useOnMount(isEmulator, false);
+  return useOnMount(isEmulator, false, 'isEmulator');
 }
 
 /**
@@ -2700,7 +2700,7 @@ export function useIsEmulator(): AsyncHookResult<boolean> {
  * ```
  */
 export function useManufacturer(): AsyncHookResult<string> {
-  return useOnMount(getManufacturer, 'unknown');
+  return useOnMount(getManufacturer, 'unknown', 'manufacturer');
 }
 
 /**

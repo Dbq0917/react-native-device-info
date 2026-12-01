@@ -31,6 +31,17 @@ export interface LocationProviderInfo {
 export interface AsyncHookResult<T> {
   loading: boolean;
   result: T;
+  /**
+   * The rejection of the latest fetch attempt, or `null` when there is no
+   * error (including while a request is in flight).
+   */
+  error: unknown;
+  /**
+   * Re-runs the value fetch for the hook's key. A failed attempt is never
+   * cached, so a retry always issues a fresh request when no stable value
+   * exists yet.
+   */
+  retry: () => void;
 }
 
 /**

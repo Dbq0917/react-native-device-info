@@ -18,6 +18,8 @@ export type LocationProviderInfo = {
 export type AsyncHookResult<T> = {
   loading: boolean,
   result: T,
+  error: unknown,
+  retry: () => void,
 };
 
 // ExposedNativeMethods + DeviceInfoModule

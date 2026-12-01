@@ -1665,6 +1665,31 @@ deviceInfoEmitter.addListener('RNDeviceInfo_powerStateDidChange', { powerState }
 
 ---
 
+### Async hook state: `loading`, `error` and `retry`
+
+The async value hooks (`useFirstInstallTime`, `useDeviceName`, `useHasSystemFeature`, `useIsEmulator`, `useManufacturer` and the headphone hooks) return an `AsyncHookResult<T>`:
+
+```js
+const { loading, result, error, retry } = useDeviceName();
+// loading: true while the value is being fetched
+// result: the initial fallback value until the fetch resolves
+// error: the rejected error, or null when there is no error
+// retry: () => void, re-runs the fetch for this hook's key
+```
+
+Hooks that read the same key share one in-flight request, so the native getter is invoked once even when several components on the same screen mount together. Successful values are cached at module scope: unmounting and re-entering the screen renders the cached value immediately without querying the native module again. A failed request is never cached, so `error` is exposed and calling `retry()` — or remounting the hook — starts a fresh request that can recover. State updates from a request are ignored after the hook unmounts.
+
+```jsx
+const { loading, result, error, retry } = useDeviceName();
+
+if (error) {
+  return <Button title="Retry" onPress={retry} />;
+}
+return <Text>{loading ? 'Loading…' : result}</Text>;
+```
+
+---
+
 ### useFirstInstallTime
 
 Gets the time at which the app was first installed, in milliseconds.
