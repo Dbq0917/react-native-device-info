@@ -2778,6 +2778,7 @@ export const DeviceInfo: DeviceInfoModule = {
   getDeviceSync,
   getDeviceToken,
   getDeviceType,
+  getDeviceTypeSync,
   getDisplay,
   getDisplaySync,
   getFingerprint,
@@ -2887,6 +2888,7 @@ export const DeviceInfo: DeviceInfoModule = {
   isTablet,
   isLowRamDevice,
   isDisplayZoomed,
+  isLowBatteryLevel,
   supported32BitAbis,
   supported32BitAbisSync,
   supported64BitAbis,
@@ -2911,3 +2913,19 @@ export const DeviceInfo: DeviceInfoModule = {
 };
 
 export default DeviceInfo;
+
+type ExportedDeviceInfoFunctionName = {
+  [K in keyof typeof import('./index')]: typeof import('./index')[K] extends (...args: any[]) => any
+    ? K
+    : never;
+}[keyof typeof import('./index')];
+
+type Assert<T extends true> = T;
+type IsExact<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
+  ? true
+  : false;
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+type _DeviceInfoModuleMatchesExportSurface = Assert<
+  IsExact<keyof DeviceInfoModule, ExportedDeviceInfoFunctionName>
+>;

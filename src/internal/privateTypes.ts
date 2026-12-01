@@ -179,6 +179,7 @@ export interface DeviceInfoModule extends ExposedNativeMethods {
   getBundleId: () => string;
   getDeviceId: () => string;
   getDeviceType: () => string;
+  getDeviceTypeSync: () => string;
   getManufacturer: () => Promise<string>;
   getManufacturerSync: () => string;
   getModel: () => string;
@@ -199,6 +200,7 @@ export interface DeviceInfoModule extends ExposedNativeMethods {
   isTablet: () => boolean;
   isLowRamDevice: () => boolean;
   isDisplayZoomed: () => boolean;
+  isLowBatteryLevel: (level: number) => boolean;
   supported32BitAbis: () => Promise<string[]>;
   supported32BitAbisSync: () => string[];
   supported64BitAbis: () => Promise<string[]>;

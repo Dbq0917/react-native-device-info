@@ -908,3 +908,22 @@ describe('Object Getters', () => {
     });
   });
 });
+
+describe('DeviceInfo default export', () => {
+  const publicFunctionNames = Object.keys(RNDeviceInfo).filter(
+    (name) => name !== 'DeviceInfo' && typeof (RNDeviceInfo as any)[name] === 'function'
+  );
+
+  it('should expose every public function as the same reference', () => {
+    publicFunctionNames.forEach((name) => {
+      expect((RNDeviceInfo.DeviceInfo as any)[name]).toBe((RNDeviceInfo as any)[name]);
+    });
+  });
+
+  it('should not expose keys outside the public function surface', () => {
+    const defaultExportKeys = Object.keys(RNDeviceInfo.DeviceInfo);
+
+    expect(defaultExportKeys.every((name) => publicFunctionNames.includes(name))).toBe(true);
+    expect(defaultExportKeys.length).toBeLessThanOrEqual(publicFunctionNames.length);
+  });
+});
